@@ -30,3 +30,52 @@
 - [ ] 模板08：GMV下滑渠道拆解洞察（场景三）
 - [ ] 模板09：退款率异常品类定位洞察（场景三）
 - [ ] 模板10：加购未购买再营销优先级洞察（场景三）
+---
+
+## 模板01：按商品品类统计完成订单销售额（场景一）
+
+**适用场景**：需要按商品品类汇总有效订单的实付金额，用于品类销售排名或结构分析。
+
+**Prompt**：
+
+> 你是电商数据分析师。请根据以下表结构生成一条SQL，回答业务问题：统计每个商品品类在指定时间范围内的完成订单销售额，按销售额降序排列。
+>
+> 表结构：
+> - `member(id, name, level, join_date)`
+> - `orders(id, member_id, status, order_time, actual_amount)`
+> - `order_item(order_id, product_id, quantity, unit_price)`
+> - `product(product_id, category)`
+>
+> 关联关系：
+> - `orders.member_id = member.id`
+> - `order_item.order_id = orders.id`
+> - `order_item.product_id = product.product_id`
+>
+> 业务规则：
+> - 只有 `orders.status = 'completed'` 的订单算有效订单
+> - 销售额使用 `orders.actual_amount`，不要用 `quantity * unit_price` 替代
+> - 时间范围：`order_time >= '2026-11-01'` 且 `order_time < '2026-12-01'`
+>
+> 输出要求：
+> - 只输出一条 SELECT SQL，不要解释
+> - 必须使用 JOIN，并注意避免因订单明细导致金额重复计算
+> - 结果字段：`category`、`gmv`
+>
+> 示例（仅示意格式，不要照抄）：
+> SELECT m.level, SUM(o.actual_amount) AS gmv
+> FROM orders o
+> JOIN member m ON o.member_id = m.id
+> WHERE o.status = 'completed'
+> GROUP BY m.level;
+
+**AI 初版输出**：（把百炼网页里通义千问返回的SQL粘贴到这里）
+
+**我的验证记录**：
+- [ ] JOIN 链路是否正确：orders → order_item → product
+- [ ] 是否因 order_item 多行导致 actual_amount 被重复累加？如何处理？
+- [ ] status 过滤是否只保留 completed
+- [ ] 时间窗口是否包含/排除当天符合业务定义
+- [ ] 聚合口径：SUM(actual_amount) 是否应先去重订单？
+- [ ] 是否在样本数据上跑通
+
+**修正后的SQL**：（如果AI输出有问题，写你改后的版本；没问题就写“无需修正”）
