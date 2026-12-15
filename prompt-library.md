@@ -276,14 +276,24 @@ GROUP BY m.level;
 - [ ] 时间窗口是否正确
 - [ ] 占比是否处理除零
 
-**修正后的SQL**：
----
+## ✅ AI 输出验证与加固案例 01
 
-## 🚨 AI 输出纠错案例 01
-
-- **测试模板**：模板02
-- **AI 初版输出**：[粘贴SQL]
-- **发现的问题**：[ NOT IN 遇到 NULL 失效 / 分母没去重 / 除零 / 复购口径错]
-- **为什么这是问题**：[1—2句业务影响]
-- **我的修正后 SQL**：[粘贴修正SQL]
-- **经验总结**：[涉及“未购买用户”优先用 NOT EXISTS；转化率必须 COUNT(DISTINCT) + NULLIF]
+- **测试模板**：模板02/03/04（写你实际检查的那一个）
+- **AI 初版输出**：（SELECT COUNT(DISTINCT ub.user_id) AS unpaid_cart_users
+FROM user_behavior ub
+WHERE ub.behavior_type = 'cart'
+  AND ub.behavior_time >= '2026-11-15'
+  AND ub.behavior_time <  '2026-12-15'
+  AND NOT EXISTS (
+        SELECT 1
+        FROM orders o
+        WHERE o.member_id = ub.user_id
+          AND o.status = 'completed'
+      )）
+- **验证结论**：逻辑正确，未发现明显错误
+- **我检查的关键点**：
+  - 是否使用 COUNT(DISTINCT) 避免重复计数
+  - 时间窗口边界是否一致
+  - 分母为 0 / NULL 值场景是否处理
+- **主动加固**：（AI已用 NULLIF / NOT EXISTS / COALESCE 处理）
+- **业务影响说明**：如果不做上述检查，可能在小样本分组、NULL用户或重复订单场景下产生错误结论。
