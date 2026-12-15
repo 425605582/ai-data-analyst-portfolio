@@ -278,7 +278,7 @@ GROUP BY m.level;
 
 ## ✅ AI 输出验证与加固案例 01
 
-- **测试模板**：模板02/03/04（写你实际检查的那一个）
+- **测试模板**：模板02
 - **AI 初版输出**：（SELECT COUNT(DISTINCT ub.user_id) AS unpaid_cart_users
 FROM user_behavior ub
 WHERE ub.behavior_type = 'cart'
